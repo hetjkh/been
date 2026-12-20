@@ -6606,6 +6606,59 @@
           stage.innerHTML = '';
           stage.appendChild(clone);
 
+          // Fix 1: html2canvas ignores CSS object-fit: cover, which squishes widescreen photos
+          // into tall/square boxes. Pre-crop each cover <img> to its exact rendered box ratio.
+          const parseObjPos = (val, axis) => {
+            const parts = (val || '50% 50%').trim().split(/s+/);
+            const token = parts[axis] || parts[0] || '50%';
+            if (token === 'left' || token === 'top') return 0;
+            if (token === 'right' || token === 'bottom') return 1;
+            if (token === 'center') return 0.5;
+            if (token.endsWith('%')) return Math.max(0, Math.min(1, parseFloat(token) / 100));
+            return 0.5;
+          };
+
+          const imgs = Array.from(clone.querySelectorAll('img'));
+          for (const img of imgs) {
+            const cs = getComputedStyle(img);
+            const rect = img.getBoundingClientRect();
+            if (cs.objectFit === 'cover' && rect.width > 0 && rect.height > 0 && img.naturalWidth > 0 && img.naturalHeight > 0) {
+              const tw = Math.round(rect.width);
+              const th = Math.round(rect.height);
+              const scale = Math.max(tw / img.naturalWidth, th / img.naturalHeight);
+              const sw = tw / scale;
+              const sh = th / scale;
+              const px = parseObjPos(cs.objectPosition, 0);
+              const py = parseObjPos(cs.objectPosition, 1);
+              const sx = Math.max(0, (img.naturalWidth - sw) * px);
+              const sy = Math.max(0, (img.naturalHeight - sh) * py);
+              const off = document.createElement('canvas');
+              off.width = tw;
+              off.height = th;
+              const ctx = off.getContext('2d');
+              ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+              img.src = off.toDataURL('image/jpeg', 0.94);
+              img.style.objectFit = 'fill';
+              if (img.decode) await img.decode().catch(() => {});
+            }
+          }
+
+          // Fix 2: html2canvas stacks glyphs under writing-mode: vertical-rl; rotate horizontal text instead.
+          const rail = clone.querySelector('.left-rail');
+          if (rail) {
+            rail.style.padding = '150px 0';
+            rail.querySelectorAll('.rail-text').forEach((rt) => {
+              rt.style.writingMode = 'horizontal-tb';
+              rt.style.transform = 'rotate(-90deg)';
+              rt.style.width = '20px';
+              rt.style.height = '20px';
+              rt.style.display = 'flex';
+              rt.style.alignItems = 'center';
+              rt.style.justifyContent = 'center';
+              rt.style.overflow = 'visible';
+            });
+          }
+
           const canvas = await html2canvas(clone, {
             width: 1920,
             height: 1080,
