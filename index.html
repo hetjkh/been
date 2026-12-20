@@ -2669,36 +2669,39 @@
       color: #FFFFFF;
     }
 
-    /* -------- 4. PANORAMIC CINEMA (Wide ~2.1:1 Edge-to-Edge Cabin Showcase) -------- */
+    /* -------- 4. PANORAMIC CINEMA (Balanced Edge-to-Edge Cabin Showcase) -------- */
     .mc-pano-wrap {
       position: absolute;
       top: 96px;
       left: 124px;
       right: 68px;
-      bottom: 96px;
+      bottom: 92px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 22px;
       z-index: 4;
     }
 
     .mc-pano-top {
       display: grid;
-      grid-template-columns: 620px 1fr;
-      gap: 48px;
-      height: 530px;
+      grid-template-columns: 560px 1fr;
+      gap: 44px;
+      height: 510px;
+      flex-shrink: 0;
     }
 
     .mc-pano-title-col {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      padding: 8px 0;
     }
 
     .mc-pano-why {
       background: var(--obsidian);
       border-left: 5px solid var(--bronze);
-      padding: 24px 28px;
+      padding: 20px 30px;
+      flex-shrink: 0;
     }
 
     .mc-pano.dark .mc-pano-why {
@@ -2707,7 +2710,7 @@
 
     .mc-pano-photo {
       width: 100%;
-      height: 530px;
+      height: 510px;
       position: relative;
       overflow: hidden;
       border: 1px solid rgba(168, 132, 86, 0.42);
@@ -2718,19 +2721,26 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
     }
 
     .mc-pano-bottom {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 36px;
-      padding-top: 28px;
-      border-top: 1px solid var(--sand-rule);
+      gap: 32px;
+      padding: 24px 32px;
+      background: var(--limestone);
+      border: 1px solid var(--sand-rule);
+      border-top: 3px solid var(--bronze);
+      flex: 1;
+      align-items: center;
     }
 
     .mc-pano.dark .mc-pano-bottom {
-      border-top-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.14);
+      border-top: 3px solid var(--bronze);
     }
 
     .mc-pano-col {
@@ -3456,20 +3466,25 @@
                 <div class="mc-eyebrow" data-anim="fade-up" data-delay="1">Bespoke Concept &nbsp;/&nbsp; 02 of 31</div>
                 <div class="mc-head-stack" data-anim="fade-up" data-delay="2">
                   <span class="mc-prefix">first-class</span>
-                  <h2 class="mc-title" style="font-size:80px;">Serving Tray.</h2>
+                  <h2 class="mc-title" style="font-size:74px;">Serving Tray.</h2>
                 </div>
                 <p class="mc-tagline" data-anim="fade-up" data-delay="3">The sophistication of private aviation, brought to the road.</p>
+                <div class="arrow-rule" style="margin-top:24px;" data-anim="bar" data-delay="3">
+                  <span></span><span class="arrow-tip"></span>
+                </div>
               </div>
-              <div class="mc-pano-why" data-anim="fade-up" data-delay="4">
-                <div class="mc-why-kicker">Why BENO Chooses This</div>
-                <p class="mc-why-quote">&ldquo;Exceptional hospitality is defined not only by what you offer, but how you present it.&rdquo;</p>
-              </div>
+              <div class="mc-specs-wrap" data-anim="fade-up" data-delay="4"><span class="mc-spec">Black Leather &amp; Gunmetal</span><span class="mc-spec">Stationary Service Ritual</span><span class="mc-spec">Zero Interior Modification</span></div>
             </div>
 
             <div class="mc-pano-photo" data-anim="curtain" data-delay="2">
               <img data-img="c02_hero" alt="Serving Tray." />
               <span class="mc-float-num">02</span>
             </div>
+          </div>
+
+          <div class="mc-pano-why" data-anim="fade-up" data-delay="5">
+            <div class="mc-why-kicker">Why BENO Chooses This</div>
+            <p class="mc-why-quote">&ldquo;Exceptional hospitality is defined not only by what you offer, but how you present it.&rdquo;</p>
           </div>
 
           <div class="mc-pano-bottom">
@@ -4743,20 +4758,25 @@
                 <div class="mc-eyebrow" data-anim="fade-up" data-delay="1">Bespoke Concept &nbsp;/&nbsp; 18 of 31</div>
                 <div class="mc-head-stack" data-anim="fade-up" data-delay="2">
                   <span class="mc-prefix">junior first class</span>
-                  <h2 class="mc-title" style="font-size:80px;">Personalised ANC Audio.</h2>
+                  <h2 class="mc-title" style="font-size:74px;">Personalised ANC Audio.</h2>
                 </div>
                 <p class="mc-tagline" data-anim="fade-up" data-delay="3">Their favourite world in crystal audio. Your moment of peace.</p>
+                <div class="arrow-rule" style="margin-top:24px;" data-anim="bar" data-delay="3">
+                  <span></span><span class="arrow-tip"></span>
+                </div>
               </div>
-              <div class="mc-pano-why" data-anim="fade-up" data-delay="4">
-                <div class="mc-why-kicker">Why BENO Chooses This</div>
-                <p class="mc-why-quote">&ldquo;When young travellers are effortlessly entertained, parents experience true luxury relaxation.&rdquo;</p>
-              </div>
+              <div class="mc-specs-wrap" data-anim="fade-up" data-delay="4"><span class="mc-spec">Active Noise Cancellation</span><span class="mc-spec">Child-Safe Volume Limiter</span><span class="mc-spec">Pre-Paired to Rear Screens</span></div>
             </div>
 
             <div class="mc-pano-photo" data-anim="curtain" data-delay="2">
               <img data-img="c18_hero" alt="Personalised ANC Audio." />
               <span class="mc-float-num">18</span>
             </div>
+          </div>
+
+          <div class="mc-pano-why" data-anim="fade-up" data-delay="5">
+            <div class="mc-why-kicker">Why BENO Chooses This</div>
+            <p class="mc-why-quote">&ldquo;When young travellers are effortlessly entertained, parents experience true luxury relaxation.&rdquo;</p>
           </div>
 
           <div class="mc-pano-bottom">
@@ -4815,20 +4835,25 @@
                 <div class="mc-eyebrow" data-anim="fade-up" data-delay="1">Bespoke Concept &nbsp;/&nbsp; 19 of 31</div>
                 <div class="mc-head-stack" data-anim="fade-up" data-delay="2">
                   <span class="mc-prefix">rear-seat arena</span>
-                  <h2 class="mc-title" style="font-size:80px;">Junior Gaming Lounge.</h2>
+                  <h2 class="mc-title" style="font-size:74px;">Junior Gaming Lounge.</h2>
                 </div>
                 <p class="mc-tagline" data-anim="fade-up" data-delay="3">Their adventure begins the moment the doors close.</p>
+                <div class="arrow-rule" style="margin-top:24px;" data-anim="bar" data-delay="3">
+                  <span></span><span class="arrow-tip"></span>
+                </div>
               </div>
-              <div class="mc-pano-why" data-anim="fade-up" data-delay="4">
-                <div class="mc-why-kicker">Why BENO Chooses This</div>
-                <p class="mc-why-quote">&ldquo;Makes BENO the undisputed first choice for visiting families booking a luxury SUV in Dubai.&rdquo;</p>
-              </div>
+              <div class="mc-specs-wrap" data-anim="fade-up" data-delay="4"><span class="mc-spec">Pre-Installed Console Titles</span><span class="mc-spec">Dual Wireless Controllers</span><span class="mc-spec">Offline Multiplayer Ready</span></div>
             </div>
 
             <div class="mc-pano-photo" data-anim="curtain" data-delay="2">
               <img data-img="c19_hero" alt="Junior Gaming Lounge." />
               <span class="mc-float-num">19</span>
             </div>
+          </div>
+
+          <div class="mc-pano-why" data-anim="fade-up" data-delay="5">
+            <div class="mc-why-kicker">Why BENO Chooses This</div>
+            <p class="mc-why-quote">&ldquo;Makes BENO the undisputed first choice for visiting families booking a luxury SUV in Dubai.&rdquo;</p>
           </div>
 
           <div class="mc-pano-bottom">
