@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- PPTX Export Libraries (Editable + Pixel-Exact) -->
+  <!-- PPTX & PDF Export Libraries (Editable + Pixel-Exact) -->
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <style>
     :root {
@@ -2905,10 +2906,17 @@
     }
 
     @media print {
-      body {
-        background: #FFFFFF;
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .studio-bar, .slide-meta-bar, .present-hud, .export-toast {
+      html, body {
+        width: 1920px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #121211 !important;
+      }
+      .studio-bar, .slide-meta-bar, .present-hud, .export-toast, .present-progress-track {
         display: none !important;
       }
       .deck-viewport {
@@ -2921,12 +2929,29 @@
         height: 1080px !important;
         box-shadow: none !important;
         border-radius: 0 !important;
+        overflow: hidden !important;
         page-break-after: always;
         break-after: page;
         margin: 0 !important;
       }
       .slide {
         transform: none !important;
+        width: 1920px !important;
+        height: 1080px !important;
+        opacity: 1 !important;
+      }
+      [data-anim], [data-anim] * {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition: none !important;
+        animation: none !important;
+      }
+      .s1-bg {
+        display: block !important;
+        opacity: 1 !important;
+        width: 1920px !important;
+        height: 1080px !important;
       }
     }
   </style>
@@ -2949,7 +2974,7 @@
         <button class="view-pill" id="btnViewPresent" onclick="setViewMode('present')">Present</button>
       </div>
 
-      <button class="btn-studio" onclick="window.print()" title="Print or Save as 16:9 PDF">
+      <button class="btn-studio" id="btnExportPdf" onclick="exportPDF()" title="Download pixel-exact 16:9 PDF with full colors and imagery">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         PDF
       </button>
@@ -6542,44 +6567,33 @@
     }
 
     // ============================================================
-    // 5. EXPORT PIXEL-EXACT 1920x1080 VISUAL PPTX (html2canvas + PptxGenJS)
+    // 5. SHARED 1920x1080 RASTER CAPTURE FOR VISUAL PPTX & DIRECT PDF
     // ============================================================
-    async function exportVisualPPTX() {
-      if (typeof PptxGenJS === 'undefined' || typeof html2canvas === 'undefined') {
-        alert('Export libraries are loading or require internet access. Please try again.');
-        return;
-      }
+    async function captureSlidesAsJpeg() {
+      const slideNodes = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.createElement('div');
+      stage.style.position = 'fixed';
+      stage.style.left = '-99999px';
+      stage.style.top = '0';
+      stage.style.width = '1920px';
+      stage.style.height = '1080px';
+      stage.style.overflow = 'hidden';
+      document.body.appendChild(stage);
 
-      const btn = document.getElementById('btnExportVisual');
-      btn.disabled = true;
-      showToast('Rendering slide 1 / 8 at crisp 1920×1080...');
-
-      const prevMode = currentMode;
-      if (prevMode !== 'deck') setViewMode('deck');
-
+      const captures = [];
       try {
-        const pptx = new PptxGenJS();
-        pptx.layout = 'LAYOUT_WIDE';
-        pptx.author = 'THE UNBOXING';
-        pptx.title = 'BENO — Beyond the Drive (Visual Edition)';
-
-        // Offscreen 1:1 1920x1080 capture stage so CSS scaling never affects sharpness
-        const stage = document.createElement('div');
-        stage.style.position = 'fixed';
-        stage.style.left = '-99999px';
-        stage.style.top = '0';
-        stage.style.width = '1920px';
-        stage.style.height = '1080px';
-        stage.style.overflow = 'hidden';
-        document.body.appendChild(stage);
-
-        const slideNodes = Array.from(document.querySelectorAll('.slide'));
         for (let i = 0; i < slideNodes.length; i++) {
-          showToast('Capturing slide ' + (i + 1) + ' / ' + slideNodes.length + ' at 1920×1080...');
+          showToast('Rendering slide ' + (i + 1) + ' / ' + slideNodes.length + ' at 1920×1080...');
           const clone = slideNodes[i].cloneNode(true);
           clone.style.transform = 'none';
           clone.style.width = '1920px';
           clone.style.height = '1080px';
+          clone.querySelectorAll('[data-anim]').forEach((el) => {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+            el.style.clipPath = 'none';
+            el.style.transition = 'none';
+          });
           stage.innerHTML = '';
           stage.appendChild(clone);
 
@@ -6592,13 +6606,78 @@
             backgroundColor: null,
             logging: false,
           });
+          captures.push(canvas.toDataURL('image/jpeg', 0.92));
+        }
+      } finally {
+        if (stage.parentNode) document.body.removeChild(stage);
+      }
+      return captures;
+    }
 
-          const imgData = canvas.toDataURL('image/jpeg', 0.94);
+    async function exportPDF() {
+      if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+
+      const btn = document.getElementById('btnExportPdf');
+      btn.disabled = true;
+      const prevMode = currentMode;
+      if (prevMode !== 'deck') setViewMode('deck');
+
+      try {
+        const slides = await captureSlidesAsJpeg();
+        showToast('Packaging 16:9 PDF (' + slides.length + ' slides)...');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'px',
+          format: [1920, 1080],
+          hotfixes: ['px_scaling'],
+          compress: true,
+        });
+
+        slides.forEach((imgData, idx) => {
+          if (idx > 0) pdf.addPage([1920, 1080], 'landscape');
+          pdf.addImage(imgData, 'JPEG', 0, 0, 1920, 1080, undefined, 'FAST');
+        });
+
+        pdf.save('BENO_Beyond_the_Drive_Redesigned.pdf');
+        showToast('Downloaded BENO_Beyond_the_Drive_Redesigned.pdf (' + slides.length + ' slides)');
+        hideToast(3200);
+      } catch (err) {
+        console.error(err);
+        showToast('PDF export failed: ' + (err.message || err));
+        hideToast(4000);
+      } finally {
+        if (prevMode !== 'deck') setViewMode(prevMode);
+        btn.disabled = false;
+      }
+    }
+
+    async function exportVisualPPTX() {
+      if (typeof PptxGenJS === 'undefined' || typeof html2canvas === 'undefined') {
+        alert('Export libraries are loading or require internet access. Please try again.');
+        return;
+      }
+
+      const btn = document.getElementById('btnExportVisual');
+      btn.disabled = true;
+      const prevMode = currentMode;
+      if (prevMode !== 'deck') setViewMode('deck');
+
+      try {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_WIDE';
+        pptx.author = 'THE UNBOXING';
+        pptx.title = 'BENO — Beyond the Drive (Visual Edition)';
+
+        const slides = await captureSlidesAsJpeg();
+        slides.forEach((imgData) => {
           const pptSlide = pptx.addSlide();
           pptSlide.addImage({ data: imgData, x: 0, y: 0, w: 13.333, h: 7.5 });
-        }
+        });
 
-        document.body.removeChild(stage);
         showToast('Packaging 16:9 Visual PowerPoint file...');
         await pptx.writeFile({ fileName: 'BENO_Beyond_the_Drive_Visual_16x9.pptx' });
         showToast('Downloaded BENO_Beyond_the_Drive_Visual_16x9.pptx');
