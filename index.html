@@ -2956,7 +2956,7 @@
     }
   </style>
 </head>
-<body>
+<body class="mode-present">
 
   <!-- Floating Editorial Studio Toolbar -->
   <header class="studio-bar" id="studioBar">
@@ -2969,9 +2969,9 @@
 
     <div class="studio-controls">
       <div class="view-pills" role="tablist" aria-label="View mode">
-        <button class="view-pill active" id="btnViewDeck" onclick="setViewMode('deck')">Deck</button>
+        <button class="view-pill" id="btnViewDeck" onclick="setViewMode('deck')">Deck</button>
         <button class="view-pill" id="btnViewGrid" onclick="setViewMode('grid')">Grid</button>
-        <button class="view-pill" id="btnViewPresent" onclick="setViewMode('present')">Present</button>
+        <button class="view-pill active" id="btnViewPresent" onclick="setViewMode('present')">Present</button>
       </div>
 
       <button class="btn-studio" id="btnExportPdf" onclick="exportPDF()" title="Download pixel-exact 16:9 PDF with full colors and imagery">
@@ -5803,7 +5803,7 @@
     // ============================================================
     // 2. RESPONSIVE 16:9 PPT SCALING & VIEW MODES
     // ============================================================
-    let currentMode = 'deck';
+    let currentMode = 'present';
     let currentSlideIdx = 0;
     const shells = Array.from(document.querySelectorAll('.slide-shell'));
     const totalSlides = shells.length;
@@ -5961,7 +5961,7 @@
       }
     });
 
-    updateScale();
+    setViewMode('present');
 
     // ============================================================
     // 3. TOAST HELPERS
